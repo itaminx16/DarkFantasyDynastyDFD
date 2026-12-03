@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#12100e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>Кров і Залізо — Хроніки Династії</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="assets/hero_knight.png" />
+  <link rel="apple-touch-icon" href="assets/hero_knight.png" />
+  <link rel="stylesheet" href="style.css" />
+  <script defer src="js/utils.js"></script>
+  <script defer src="js/data.js"></script>
+  <script defer src="js/events.js"></script>
+  <script defer src="js/heraldry.js"></script>
+  <script defer src="js/portrait.js"></script>
+  <script defer src="js/icons.js"></script>
+  <script defer src="js/avatar.js"></script>
+  <script defer src="js/assets.js"></script>
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/dynasty.js"></script>
+  <script defer src="js/council.js"></script>
+  <script defer src="js/world.js"></script>
+  <script defer src="js/world_sim.js"></script>
+  <script defer src="js/roster.js"></script>
+  <script defer src="js/stronghold.js"></script>
+  <script defer src="js/combat.js"></script>
+  <script defer src="js/renderer.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/meta.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/main.js"></script>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- ВЕРХНЯ ПАНЕЛЬ РЕСУРСІВ -->
+    <header id="top-bar" class="stone-panel">
+      <div id="btn-toggle-sidebar" class="brand-block" role="button" tabindex="0" title="Клікніть, щоб згорнути або розгорнути ліву панель династії">
+        <canvas id="top-crest-canvas" width="36" height="40" title="Герб Дому"></canvas>
+        <div class="brand-text">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <div id="top-house-name" class="house-title">Дім Ворона</div>
+            <span id="ironman-top-badge" class="ironman-badge hidden" title="Режим Залізна воля (Ironman): 1 авто-слот, ручні збереження заблоковані"><span class="dg-sprite-icon dg-sprite-sm dg-ic-combat"></span> Ironman</span>
+          </div>
+          <div id="top-house-motto" class="house-motto">«Кров пам'ятає»</div>
+        </div>
+        <span id="sidebar-collapse-arrow" class="sidebar-arrow" aria-hidden="true">▼</span>
+      </div>
+
+      <div class="resources-cluster" aria-label="Ресурси Дому">
+        <div id="pill-gold" class="res-pill" title="Скарбниця Дому (щоденний баланс і запас днів)">
+          <span class="res-icon res-gold" aria-hidden="true">◈</span>
+          <div class="res-meta">
+            <span class="res-label">Золото</span>
+            <span id="res-gold" class="res-value">0 <small id="res-gold-meta"></small></span>
+          </div>
+        </div>
+
+        <div id="pill-food" class="res-pill" title="Провіант загону (витрачається під час походів та очікування)">
+          <span class="res-icon res-food" aria-hidden="true">❧</span>
+          <div class="res-meta">
+            <span class="res-label">Їжа</span>
+            <span id="res-food" class="res-value">0 <small id="res-food-days"></small></span>
+          </div>
+        </div>
+
+        <div class="res-pill" title="Слава та престиж роду серед феодалів">
+          <span class="res-icon res-fame" aria-hidden="true">⚜</span>
+          <div class="res-meta">
+            <span class="res-label">Слава</span>
+            <span id="res-fame" class="res-value">0</span>
+          </div>
+        </div>
+
+        <div class="res-pill res-date-pill" title="Поточна дата та пора року">
+          <span class="res-icon res-calendar dg-sprite-icon dg-sprite-sm dg-ic-help" aria-hidden="true"></span>
+          <div class="res-meta">
+            <span id="res-season" class="res-label">Весна</span>
+            <span id="res-date" class="res-value">1 Квітня, 1142 р.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-controls">
+        <div id="realm-status-pill" class="realm-status-pill peace" title="Політичний стан між Північним та Південним Королівствами">
+          <span id="realm-status-text">Мир у краї</span>
+        </div>
+
+        <div class="speed-group" role="group" aria-label="Швидкість часу">
+          <button id="btn-pause" class="btn-iron pause-btn" title="Зупинити / відновити час (Пробіл)">||</button>
+          <button class="btn-iron speed-btn active" data-speed="1" title="Звичайна швидкість (клавіша 1)">1x</button>
+          <button class="btn-iron speed-btn" data-speed="2" title="Прискорення x2 (клавіша 2)">2x</button>
+          <button class="btn-iron speed-btn" data-speed="4" title="Прискорення x4 (клавіша 3)">4x</button>
+        </div>
+
+        <button id="btn-codex" class="btn-parchment codex-top-btn" title="Кодекс Світу: Навчання, Народи та Бестіарій [K]"><img class="ui-btn-icon" src="assets/ui/ui_scroll.png" alt="" />Кодекс <kbd class="map-kbd">K</kbd></button>
+
+        <button id="btn-help" class="btn-iron help-top-btn" title="Довідка, гарячі клавіші та сенсорне керування [F1]">?</button>
+
+        <button id="btn-music-toggle" class="btn-iron music-toggle-btn" title="Увімкнути / вимкнути музику" aria-pressed="true"><span class="dg-sprite-icon dg-sprite-sm dg-ic-lore"></span></button>
+
+        <div class="settings-menu-wrap">
+          <button id="btn-settings-menu" class="btn-iron settings-gear-btn" title="Меню налаштувань, звуку та збереження"><span class="dg-sprite-icon dg-sprite-sm dg-ic-help"></span></button>
+          <div id="settings-dropdown" class="settings-dropdown hidden" role="menu">
+            <div class="settings-dropdown-row">
+              <span style="font-size:11.5px;color:#cbb584;">Звук і музика</span>
+              <div class="audio-controls" title="Керування музикою та звуками">
+                <button id="btn-audio-mute" class="btn-iron audio-mute-btn" title="Увімкнути / вимкнути звук"><span class="dg-sprite-icon dg-sprite-sm dg-ic-lore"></span></button>
+                <input id="audio-volume-slider" class="audio-slider" type="range" min="0" max="100" value="55" title="Гучність звуку" />
+              </div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;margin-top:8px;">
+              <button id="btn-save-now" class="btn-iron" title="Швидко зберегти поточний прогрес"><span class="dg-sprite-icon dg-sprite-sm dg-ic-diplomacy"></span> Швидке збереження</button>
+              <button id="btn-open-save-manager" class="btn-parchment" title="Слоти збережень, Ironman та Експорт/Імпорт .json"><span class="dg-sprite-icon dg-sprite-sm dg-ic-codex"></span> Менеджер збережень</button>
+              <button id="btn-open-settings-modal" class="btn-iron" title="Гучність музики/SFX, темп бою, розмір моделей і тексту"><span class="dg-sprite-icon dg-sprite-sm dg-ic-help"></span> Налаштування гри</button>
+              <button id="btn-open-hall-of-fame" class="btn-iron" title="Зал Слави минулих династій та 18 досягнень"><span class="dg-sprite-icon dg-sprite-sm dg-ic-chancellor"></span> Зал Слави та Досягнення</button>
+              <button id="btn-open-help-menu" class="btn-iron" title="Керування (ПК і телефон) та навчання [F1]"><span class="dg-sprite-icon dg-sprite-sm dg-ic-codex"></span> Довідка [F1]</button>
+              <button id="btn-new-game" class="btn-crimson" title="Започаткувати нову династію">⚜ Нова династія</button>
+            </div>
+            <div style="margin-top:6px;text-align:right;">
+              <span id="save-indicator" class="save-badge" aria-live="polite">Збережено</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ОСНОВНА РОБОЧА ОБЛАСТЬ -->
+    <main id="workspace">
+      <!-- ЛІВА ПАНЕЛЬ ГОЛОВИ ДОМУ -->
+      <aside id="left-panel" class="stone-panel">
+        <div class="panel-scroll">
+          <section class="lord-card">
+            <div class="lord-header-row">
+              <div class="portrait-frame">
+                <canvas id="lord-portrait" width="120" height="120"></canvas>
+                <span id="lord-age-badge" class="age-badge">20 р.</span>
+              </div>
+              <div class="lord-identity">
+                <div id="lord-role-label" class="role-kicker">Голова Дому</div>
+                <h1 id="lord-name" class="lord-name">—</h1>
+                <div id="lord-stage" class="lord-stage">Зрілість</div>
+
+                <div class="health-wrap" title="Фізичний стан та життєва сила правителя">
+                  <div class="health-row">
+                    <span>Здоров'я</span>
+                    <span id="lord-health-text">100/100</span>
+                  </div>
+                  <div class="health-bar-bg">
+                    <div id="lord-health-fill" class="health-bar-fill" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div id="lord-spouse-box" class="spouse-box">
+              <span class="muted-note">Шлюб не укладено — відвідайте сусідні замки.</span>
+            </div>
+
+            <div class="section-divider"><span>Характеристики</span></div>
+            <div class="stats-grid" id="lord-stats-grid">
+              <!-- Заповнюється JS -->
+            </div>
+
+            <div class="section-divider"><span>Вроджені та набуті риси</span></div>
+            <div id="lord-traits" class="traits-list">
+              <!-- Заповнюється JS -->
+            </div>
+          </section>
+
+          <section class="heirs-section">
+            <div class="section-divider"><span>Спадкоємці та діти</span></div>
+            <div id="heirs-list" class="heirs-list">
+              <div class="empty-hint">Дім ще не має прямих спадкоємців.</div>
+            </div>
+          </section>
+
+          <section class="houses-summary-section">
+            <div class="section-divider"><span>Феодальні Доми краю</span></div>
+            <div id="houses-sidebar-list" class="houses-sidebar-list">
+              <!-- Заповнюється JS -->
+            </div>
+          </section>
+        </div>
+      </aside>
+
+      <!-- ЦЕНТРАЛЬНА КАРТА СВІТУ -->
+      <section id="map-viewport" aria-label="Карта світу">
+        <canvas id="world-canvas"></canvas>
+
+        <!-- Історичний годинник-астролябія по центру зверху -->
+        <div id="historical-clock" class="historical-clock phase-morning" role="status" title="Пора доби та освітлення">
+          <div class="clock-astrolabe-dial" aria-hidden="true">
+            <span class="clock-dial-ring"></span>
+            <span id="clock-dial-needle" class="clock-dial-needle"></span>
+            <span id="clock-phase-icon" class="clock-phase-icon"><span class="dg-sprite-icon dg-ic-trade-amber"></span></span>
+          </div>
+          <div class="clock-phase-meta">
+            <span id="clock-phase-name" class="clock-phase-name">Ранок</span>
+            <div class="clock-day-track" aria-hidden="true">
+              <div id="clock-day-fill" class="clock-day-fill"></div>
+            </div>
+          </div>
+          <div class="clock-wait-group" role="group" aria-label="Швидке очікування">
+            <button id="btn-wait-month" class="btn-iron" title="Пропустити 1 місяць у таборі або замку">Чекати 1 міс.</button>
+            <button id="btn-wait-halfyear" class="btn-iron" title="Пропустити 6 місяців">Чекати 6 міс.</button>
+          </div>
+        </div>
+
+        <!-- Підказка при наведенні на карту -->
+        <div id="map-tooltip" class="map-tooltip hidden" role="status"></div>
+
+        <!-- Плаваюча права колонка: керування картою та вкладки Дому (ніколи не перекриваються) -->
+        <div id="map-right-column" class="map-right-column">
+          <div id="map-hud-top-right" class="map-hud-group">
+            <button id="btn-open-nearby-castle" class="btn-parchment hidden">Увійти до замку</button>
+            <button id="btn-map-mode" class="btn-iron" title="Перемикання між автоматичним і політичним шаром CK3 [M]">Шар: Авто (Ландшафт) <kbd class="map-kbd">M</kbd></button>
+            <div class="zoom-group" role="group" aria-label="Масштаб карти">
+              <button id="btn-zoom-out" class="btn-iron" title="Віддалити карту (Політична карта)">−</button>
+              <button id="btn-zoom-in" class="btn-iron" title="Наблизити карту">+</button>
+            </div>
+            <button id="btn-center-party" class="btn-iron" title="Плавно повернути камеру до загону [H]"><img class="ui-btn-icon" src="assets/ui/ui_astrolabe.png" alt="" />Центр <kbd class="map-kbd">H</kbd></button>
+          </div>
+
+          <!-- Бокова панель CK3 праворуч на карті -->
+          <aside id="ck3-right-rail" class="ck3-right-rail" aria-label="Швидкий доступ Дому">
+            <button id="btn-roster" class="btn-iron ck3-rail-btn" title="Склад загону, резерв, найманці та перки [R]"><img class="ui-btn-icon" src="assets/ui/ui_roster_emblem.png" alt="" />Гвардія (4/10) <kbd class="map-kbd">R</kbd></button>
+            <button id="btn-stronghold" class="btn-iron ck3-rail-btn" title="База / Родовий Замок, будівлі та темниця [B]"><img class="ui-btn-icon" src="assets/base_castle.png" alt="" />База <kbd class="map-kbd">B</kbd></button>
+            <button id="btn-council" class="btn-iron ck3-rail-btn" title="Таємна Рада двору та змови (CK3) [V]"><img class="ui-btn-icon" src="assets/ui/ui_crown.png" alt="" />Рада <kbd class="map-kbd">V</kbd></button>
+            <button id="btn-family-tree" class="btn-iron ck3-rail-btn" title="Дерево родоводу [T]"><img class="ui-btn-icon" src="assets/heraldry/herald_oak.png" alt="" />Родовід <kbd class="map-kbd">T</kbd></button>
+            <button id="btn-chronicle" class="btn-iron ck3-rail-btn" title="Літопис минулих правителів [L]"><img class="ui-btn-icon" src="assets/ui/ui_scroll.png" alt="" />Літопис <kbd class="map-kbd">L</kbd></button>
+          </aside>
+        </div>
+
+        <!-- Індикатор поточного статусу загону та кнопка Табору/Полювання -->
+        <div id="map-status-bar" class="map-status-bar">
+          <div id="party-status-pill" class="party-status-pill">
+            <span id="party-status-text">Загін у поході</span>
+          </div>
+          <button id="btn-toggle-camp" class="btn-iron" title="Розбити табір [C]: прискорене лікування, полювання на їжу в лісі чи біля річки без витрати золота, -25% платні"><img class="ui-btn-icon" src="assets/ui/ui_camp_tent.png" alt="" />Табір <kbd class="map-kbd">C</kbd></button>
+          <button id="btn-map-disguise" class="btn-iron hidden" title="Плащ-маскування темних бійців [P]: безпечний вхід у міста та захист від Інквізиції (-15% швидкості маршу)"><img class="ui-btn-icon" src="assets/item_padded_surcoat.png" alt="" />Маскування <kbd class="map-kbd">P</kbd></button>
+          <button id="btn-wild-hunt" class="btn-crimson hidden" title="Полювання на диких звірів без контракту"><img class="ui-btn-icon" src="assets/units/wolf_01.png" alt="" />Полювання на звірів</button>
+          <button id="btn-witch-brew" class="btn-iron hidden" title="Відьомське вариво з трофеїв (еліксир або отрута)"><img class="ui-btn-icon" src="assets/item_witch_elixir.png" alt="" />Відьомське вариво</button>
+          <button id="btn-awaken-grove" class="btn-iron hidden" title="Пробудити Священний Гай на лісовому тайлі (+28 зол. і +12 їжі/тиж.)"><img class="ui-btn-icon" src="assets/map_forest_oak.png" alt="" />Пробудити гай</button>
+        </div>
+
+        <!-- Трекер активного контракту (Battle Brothers стиль у правому верхньому кутку) -->
+        <div id="contract-tracker" class="contract-tracker hidden" aria-live="polite">
+          <div id="contract-tracker-body"></div>
+        </div>
+        <div id="active-contract-pill" class="contract-pill hidden" title="Клікніть, щоб показати ціль контракту на карті">
+          <span id="active-contract-text"></span>
+        </div>
+
+        <!-- Журнал подій внизу карти -->
+        <div id="event-log-drawer" class="event-log-drawer">
+          <div class="event-log-header">
+            <span>Хроніка подій та подорожей</span>
+            <button id="btn-toggle-log" class="btn-tiny" title="Згорнути або розгорнути журнал">Згорнути</button>
+          </div>
+          <div id="event-log-list" class="event-log-list"></div>
+        </div>
+      </section>
+      <!-- СПЛИВАЮЧИЙ БАНЕР СВІТОВИХ НОВИН КОНТИНЕНТУ -->
+      <div id="world-news-banner" class="world-news-banner hidden" role="status"></div>
+    </main>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ЗАМОК (СВІЙ АБО ЧУЖИЙ) -->
+  <div id="castle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true">⚜</div>
+      <button class="modal-close" data-close-modal="castle-modal" title="Закрити">✕</button>
+      <div id="castle-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ТАЄМНА РАДА ДВОРУ (CK3) -->
+  <div id="council-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-chancellor"></span></div>
+      <button class="modal-close" data-close-modal="council-modal" title="Закрити">✕</button>
+      <div id="council-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ЛІТОПИС ДИНАСТІЇ ТА СПАДКУВАННЯ -->
+  <div id="chronicle-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-lore"></span></div>
+      <button id="chronicle-close-btn" class="modal-close" data-close-modal="chronicle-modal" title="Закрити">✕</button>
+      <div id="chronicle-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: РОДОВІД -->
+  <div id="family-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-combat"></span></div>
+      <button class="modal-close" data-close-modal="family-modal" title="Закрити">✕</button>
+      <div id="family-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ДОРОЖНЯ ПОДІЯ -->
+  <div id="event-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-md">
+      <div class="wax-seal" aria-hidden="true">!</div>
+      <div id="event-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ЗАПОЧАТКУВАННЯ НОВОЇ ДИНАСТІЇ -->
+  <div id="new-game-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-xl">
+      <div class="wax-seal" aria-hidden="true">♛</div>
+      <button id="new-game-close-btn" class="modal-close" data-close-modal="new-game-modal" title="Скасувати">✕</button>
+      <div id="new-game-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ГВАРДІЯ ТА НАЙМАНЦІ (BATTLE BROTHERS) -->
+  <div id="roster-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="bb-roster-shell">
+      <button class="modal-close bb-close-btn" data-close-modal="roster-modal" title="Закрити (Esc)">✕</button>
+      <div id="roster-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ПІДТВЕРДЖЕННЯ ПРОКАЧКИ ПЕРКА -->
+  <div id="perk-confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="bb-perk-confirm-dialog">
+      <div id="perk-confirm-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: КОДЕКС СВІТУ -->
+  <div id="codex-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-xl">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-codex"></span></div>
+      <button class="modal-close" data-close-modal="codex-modal" title="Закрити (Esc)">✕</button>
+      <div id="codex-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: МЕНЕДЖЕР ЗБЕРЕЖЕНЬ -->
+  <div id="save-manager-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-diplomacy"></span></div>
+      <button class="modal-close" data-close-modal="save-manager-modal" title="Закрити (Esc)">✕</button>
+      <div id="save-manager-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: НАЛАШТУВАННЯ (ЗВУК, ТЕМП, МАСШТАБ) -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-md">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-help"></span></div>
+      <button class="modal-close" data-close-modal="settings-modal" title="Закрити (Esc)">✕</button>
+      <div id="settings-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ДОВІДКА ТА КЕРУВАННЯ -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true">?</div>
+      <button class="modal-close" data-close-modal="help-modal" title="Закрити (Esc)">✕</button>
+      <div id="help-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ЗАЛ СЛАВИ ДИНАСТІЙ -->
+  <div id="hall-of-fame-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-lg">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-chancellor"></span></div>
+      <button class="modal-close" data-close-modal="hall-of-fame-modal" title="Закрити (Esc)">✕</button>
+      <div id="hall-of-fame-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ПОЧАТКОВЕ НАВЧАННЯ -->
+  <div id="onboarding-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="parchment-modal modal-md">
+      <div class="wax-seal" aria-hidden="true"><span class="dg-sprite-icon dg-ic-codex"></span></div>
+      <div id="onboarding-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНЕ ВІКНО: ТАКТИЧНИЙ ПОКРОКОВИЙ БІЙ -->
+  <div id="combat-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="bb-combat-shell">
+      <div id="combat-modal-content"></div>
+    </div>
+  </div>
+
+  <div id="achievement-banner-container" aria-live="polite"></div>
+  <div id="toast-container" aria-live="polite"></div>
+</body>
+</html>

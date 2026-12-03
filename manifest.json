@@ -1,0 +1,26 @@
+{
+  "name": "Кров і Залізо — Хроніки Династії",
+  "short_name": "DynastyRPG",
+  "description": "Тактична RPG з гексагональними боями, династіями, походженнями та живою економікою.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "lang": "uk",
+  "icons": [
+    {
+      "src": "assets/hero_knight.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/portraits/m_base_12.png",
+      "sizes": "256x256",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
