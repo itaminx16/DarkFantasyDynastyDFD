@@ -1,0 +1,6 @@
+{
+  "name": "Кров і Залізо — Хроніки Династії",
+  "description": "Браузерна тактична RPG про династію, найманців, темні прокляття, економіку караванів та розбудову твердині.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
