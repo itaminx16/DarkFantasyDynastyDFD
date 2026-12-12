@@ -6,3 +6,10 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Local release builds & Android signing secrets
+release/
+DarkFantasyDynastyDFD_offline_dist.zip
+android/release-keystore.jks
+android/keystore.properties
+android/local.properties
